@@ -1,0 +1,53 @@
+# LLaMA-3-8B — best HyperPrune 2:4 recipe (paper Table 1).
+#
+# Strategy:
+#   * SparseGPT prior + weight compensation.
+#   * No dense-layer skipping (LLaMA-3 boundary layers were less
+#     sensitive in our sweep; full 50 % 2:4 sparsity is preferred).
+#   * Hypernet operates on the first 200 rows of each component.
+#
+# Reproduces WikiText-2 PPL 16.28 / harness mean accuracy 0.555 at
+# overall 2:4 sparsity 50.00 %.
+
+model:
+  name_or_path: NousResearch/Meta-Llama-3-8B
+  tokenizer: NousResearch/Meta-Llama-3-8B
+
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_layer_emb: false
+  use_comp_emb: false
+  use_hessian_diag: true
+
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  compensated_propagation: true
+  use_weight_compensation: true
+  train_on_compensated: true
+
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+
+output:
+  save_dir: ./outputs/llama3_8b
+  wanda_dir: ./outputs/llama3_8b_sgpt_ref
+  preserve_wanda_dir: false

@@ -1,0 +1,38 @@
+# Variant: hypernet operates on the first 200 output rows of each
+# component; the remaining rows reuse the SparseGPT/Wanda prior mask.
+# This is the default row-selection strategy used by all paper recipes:
+# fixed contiguous slice gives a deterministic deployment region for the
+# hypernet and the best PPL/speed trade-off.
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_hessian_diag: true
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  compensated_propagation: true
+  use_weight_compensation: true
+  train_on_compensated: true
+  fixed_rows_count: 200      # ← 200 rows
+  fixed_rows_pos: first      # ← contiguous front slice (also: "last")
+output:
+  save_dir: ./outputs/example_rows_first
+  wanda_dir: ./outputs/example_rows_first_ref
+  preserve_wanda_dir: false

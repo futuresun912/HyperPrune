@@ -1,0 +1,33 @@
+# Conda environment for HyperPrune.
+#
+# Tested configurations:
+#   * Python 3.13 + PyTorch 2.11 + CUDA 13.0   (paper headline runs)
+#   * Python 3.10 + PyTorch 2.4  + CUDA 12.1   (works as well)
+#
+# GPU: any CUDA-capable card with at least
+#       8 GB  VRAM for LLaMA-2-7B / LLaMA-3-8B
+#      16 GB  VRAM for LLaMA-2-13B
+#      40 GB  VRAM for LLaMA-2-70B (training; eval also needs multi-GPU)
+#
+# CPU RAM: ≥ 64 GB for 7B/8B/13B; ≥ 320 GB recommended for 70B.
+
+name: hyperprune
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pytorch>=2.4
+  - pytorch-cuda=12.1
+  - pip
+  - pip:
+      - transformers>=4.45
+      - accelerate>=0.34
+      - safetensors>=0.4
+      - huggingface_hub>=0.24
+      - tokenizers>=0.20
+      - datasets>=2.20
+      - PyYAML>=6.0
+      - numpy>=1.26
+      - lm_eval>=0.4

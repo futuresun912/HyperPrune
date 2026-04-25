@@ -1,0 +1,57 @@
+# LLaMA-2-13B — best HyperPrune 2:4 recipe (paper Table 1).
+#
+# Strategy:
+#   * SparseGPT prior, NO weight compensation.
+#   * 4 boundary layers kept dense  ([0, 1, 2, 39])  — front-loaded
+#     because the first transformer layer is the most error-amplifying.
+#   * Hypernet operates on the first 200 rows of each component.
+#
+# Reproduces WikiText-2 PPL 7.57 / harness mean accuracy 0.599 at
+# overall 2:4 sparsity 45.00 %.
+
+model:
+  name_or_path: NousResearch/Llama-2-13b-hf
+  tokenizer: NousResearch/Llama-2-7b-hf  # 13B shares the 7B tokenizer
+
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_layer_emb: false
+  use_comp_emb: false
+  use_hessian_diag: true
+
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  # Compensation disabled: on 13B with dense boundary layers it interacts
+  # badly with the cascade input distribution and slightly hurts PPL.
+  compensated_propagation: false
+  use_weight_compensation: false
+  train_on_compensated: false
+
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+
+  dense_layers_list: [0, 1, 2, 39]
+
+output:
+  save_dir: ./outputs/llama2_13b
+  wanda_dir: ./outputs/llama2_13b_sgpt_ref
+  preserve_wanda_dir: false

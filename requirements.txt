@@ -1,0 +1,17 @@
+# Core dependencies for HyperPrune.
+#
+# Pin minor versions to the values used to produce the paper's headline
+# numbers; later patch releases are expected to be compatible.
+
+torch>=2.4
+transformers>=4.45
+accelerate>=0.34
+safetensors>=0.4
+huggingface_hub>=0.24
+tokenizers>=0.20
+datasets>=2.20
+PyYAML>=6.0
+numpy>=1.26
+
+# Optional — only needed for ``eval_lm_harness.py``:
+lm_eval>=0.4

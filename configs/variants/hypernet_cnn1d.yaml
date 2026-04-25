@@ -1,0 +1,37 @@
+# Variant: 1-D CNN hypernet.
+# 1-D convolutions along the groups_per_row axis, capturing correlations
+# between adjacent weight groups within the same output row.
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+hypernet:
+  type: cnn                # ← 1-D CNN variant
+  cnn_channels: 96
+  cnn_kernel_size: 7
+  emb_dim: 64
+  use_hessian_diag: true
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  compensated_propagation: true
+  use_weight_compensation: true
+  train_on_compensated: true
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+output:
+  save_dir: ./outputs/example_cnn1d
+  wanda_dir: ./outputs/example_cnn1d_sgpt_ref
+  preserve_wanda_dir: false

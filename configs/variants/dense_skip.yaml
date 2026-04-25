@@ -1,0 +1,47 @@
+# Variant: keep selected layers fully dense (no pruning).
+# The hypernet only operates on the remaining layers. The pattern below
+# keeps the first 4 and last 2 layers dense — front-loaded based on the
+# observation that early-layer errors compound through the rest of the
+# network. See ``configs/llama2_7b.yaml`` for the headline 7B recipe
+# that uses this exact list.
+#
+# ``dense_layers_list`` accepts an arbitrary list of integer indices.
+# Examples:
+#   [0, 31]           — first + last (2 dense)
+#   [0, 1, 30, 31]    — symmetric 2 each side (4 dense)
+#   [0, 1, 2, 31]     — asymmetric 3 front + 1 back (4 dense)
+#   [0, 1, 2, 3, 30, 31]  — asymmetric 4 front + 2 back (6 dense)
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_hessian_diag: true
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  compensated_propagation: true
+  use_weight_compensation: true
+  train_on_compensated: true
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+  dense_layers_list: [0, 1, 2, 3, 30, 31]   # ← front-loaded, 6 dense
+output:
+  save_dir: ./outputs/example_dense_skip
+  wanda_dir: ./outputs/example_dense_skip_ref
+  preserve_wanda_dir: false

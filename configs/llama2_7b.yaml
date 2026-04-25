@@ -1,0 +1,60 @@
+# LLaMA-2-7B — best HyperPrune 2:4 recipe (paper Table 1).
+#
+# Strategy:
+#   * SparseGPT prior  +  weight compensation (post-mask OBS)
+#   * 6 boundary layers kept dense  ([0, 1, 2, 3, 30, 31])
+#   * Hypernet operates on the first 200 output rows of each component;
+#     remaining rows reuse the SparseGPT mask.
+#
+# Reproduces WikiText-2 PPL 8.77 / harness mean accuracy 0.554 at
+# overall 2:4 sparsity 40.66 % (≈9 % of weights kept dense via boundary
+# layers).
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_layer_emb: false
+  use_comp_emb: false
+  use_hessian_diag: true
+
+training:
+  # Stage A (paper §4.2): supervised pretrain hypernet to imitate the SGPT mask.
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+
+  # Stage B (paper §4.3): cascade-consistent reconstruction fine-tune.
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+
+  # Sparse prior + compensation (paper §3.2).
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  compensated_propagation: true
+  use_weight_compensation: true
+  train_on_compensated: true
+
+  # Fixed-row hypernet deployment (paper §4.4).
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+
+  # Dense-layer skipping (paper §4.5).
+  dense_layers_list: [0, 1, 2, 3, 30, 31]
+
+output:
+  save_dir: ./outputs/llama2_7b
+  wanda_dir: ./outputs/llama2_7b_sgpt_ref
+  preserve_wanda_dir: false

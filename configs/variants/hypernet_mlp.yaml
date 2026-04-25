@@ -1,0 +1,36 @@
+# Variant: MLP hypernet (default).
+# Each weight group is processed independently by a 4-layer MLP.
+# Lowest parameter count and the variant used in the paper headline numbers.
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+hypernet:
+  type: mlp                # ← MLP variant
+  hidden_dim: 256
+  emb_dim: 64
+  use_hessian_diag: true
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+  prior_source: sparsegpt
+  wanda_residual_alpha: 2.0
+  compensated_propagation: true
+  use_weight_compensation: true
+  train_on_compensated: true
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+output:
+  save_dir: ./outputs/example_mlp
+  wanda_dir: ./outputs/example_mlp_sgpt_ref
+  preserve_wanda_dir: false

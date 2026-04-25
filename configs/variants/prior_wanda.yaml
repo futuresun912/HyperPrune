@@ -1,0 +1,37 @@
+# Variant: Wanda prior (cheaper than SparseGPT, no Hessian needed).
+# The hypernet's residual-alpha bias points toward Wanda's |w|·||x||
+# top-2-of-4 selection instead of SparseGPT's OBS selection.
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_hessian_diag: false  # no real Hessian when using Wanda prior
+training:
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+  prior_source: wanda      # ← Wanda prior
+  wanda_residual_alpha: 2.0
+  # Wanda prior does not use OBS compensation by construction.
+  compensated_propagation: false
+  use_weight_compensation: false
+  train_on_compensated: false
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+output:
+  save_dir: ./outputs/example_wanda_prior
+  wanda_dir: ./outputs/example_wanda_prior_ref
+  preserve_wanda_dir: false
