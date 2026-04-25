@@ -80,7 +80,7 @@ hyperprune/
 
 HyperPrune has three stages, mapped to the paper sections in parentheses.
 
-* **Phase A — sparse-prior propagation (§ 3).** Per layer, compute a
+* **Phase A — sparse-prior propagation.** Per layer, compute a
   one-shot 2:4 mask using either Wanda (`prior_source: wanda`) or
   SparseGPT (`prior_source: sparsegpt`). The mask is applied to that
   layer and inputs are propagated forward to the next layer so all
@@ -88,12 +88,12 @@ HyperPrune has three stages, mapped to the paper sections in parentheses.
   `use_weight_compensation: true`, OBS-style compensation is also
   computed and used during the cascade.
 
-* **Phase B — supervised hypernet pretrain (§ 4.2).** The hypernet is
+* **Phase B — supervised hypernet pretrain.** The hypernet is
   trained for `sup_steps` updates to imitate the prior mask via
   cross-entropy over the 6 mask patterns. This warm-starts the
   hypernet so Phase C's reconstruction loss has a good initial point.
 
-* **Phase C — cascade reconstruction fine-tune (§ 4.3).** For each
+* **Phase C — cascade reconstruction fine-tune.** For each
   layer in turn the hypernet's masks are applied via Gumbel-Softmax;
   the reconstruction MSE between the pruned and dense projections is
   back-propagated through the hypernet. A `wanda_residual_alpha`
