@@ -1,0 +1,57 @@
+# LLaMA-2-7B — best HyperPrune recipe at uniform 2:4 (50 % sparsity,
+# all 32 layers pruned), for a matched-sparsity comparison with SparseGPT.
+#
+# Strategy:
+#   * SparseGPT prior, NO weight compensation.
+#   * No dense layers.
+#   * Hypernet operates on the first 200 output rows of each component;
+#     remaining rows reuse the SparseGPT mask.
+#
+# WikiText-2 PPL 9.82 / harness mean accuracy 0.5506 at 50.00 % sparsity
+# (standard SparseGPT 2:4 under the same protocol: 10.90 / 0.5421).
+
+model:
+  name_or_path: NousResearch/Llama-2-7b-hf
+
+data:
+  dataset_name: c4
+  num_samples: 128
+  seq_len: 2048
+  seed: 42
+
+hypernet:
+  type: mlp
+  hidden_dim: 256
+  emb_dim: 64
+  use_layer_emb: false
+  use_comp_emb: false
+  use_hessian_diag: true
+
+training:
+  # Stage A: supervised pretrain hypernet to imitate the SGPT mask.
+  sup_steps: 12000
+  sup_lr: 1.0e-3
+
+  # Stage B: cascade-consistent reconstruction fine-tune.
+  ft_lr: 3.0e-4
+  ft_nsamples: 4
+  rows_per_step: 400
+  cascade_inner_steps: 300
+  ft_mode: cascade
+  tau: 0.5
+
+  # Sparse prior, no compensation.
+  prior_source: sparsegpt
+  wanda_residual_alpha: 4.0
+  compensated_propagation: false
+  use_weight_compensation: false
+  train_on_compensated: false
+
+  # Fixed-row hypernet deployment.
+  fixed_rows_count: 200
+  fixed_rows_pos: first
+
+output:
+  save_dir: ./outputs/llama2_7b_uniform24
+  wanda_dir: ./outputs/llama2_7b_uniform24_sgpt_ref
+  preserve_wanda_dir: false

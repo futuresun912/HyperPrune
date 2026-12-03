@@ -2,7 +2,7 @@
 #
 # Strategy:
 #   * SparseGPT prior, NO weight compensation.
-#   * 2 boundary layers kept dense  ([0, 1])  — front-loaded because the
+#   * 4 layers kept dense  ([0, 1, 2, 39])  — front-loaded because the
 #     first transformer layer is the most error-amplifying.
 #   * Hypernet operates on the first 200 rows of each component.
 #
@@ -49,7 +49,7 @@ training:
   fixed_rows_count: 200
   fixed_rows_pos: first
 
-  dense_layers_list: [0, 1]
+  dense_layers_list: [0, 1, 2, 39]
 
 output:
   save_dir: ./outputs/llama2_13b

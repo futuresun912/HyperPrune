@@ -2,11 +2,11 @@
 #
 # Strategy:
 #   * SparseGPT prior + weight compensation.
-#   * 2 boundary layers kept dense  ([0, 1]).
+#   * No dense layers: all 32 layers pruned 2:4.
 #   * Hypernet operates on the first 200 rows of each component.
 #
 # Reproduces WikiText-2 PPL 16.28 / harness mean accuracy 0.555 at
-# overall 2:4 sparsity 50.00 % (with the dense boundary layers above).
+# overall 2:4 sparsity 50.00 %.
 
 model:
   name_or_path: NousResearch/Meta-Llama-3-8B
@@ -38,15 +38,13 @@ training:
   tau: 0.5
 
   prior_source: sparsegpt
-  wanda_residual_alpha: 2.0
+  wanda_residual_alpha: 4.0
   compensated_propagation: true
   use_weight_compensation: true
   train_on_compensated: true
 
   fixed_rows_count: 200
   fixed_rows_pos: first
-
-  dense_layers_list: [0, 1]
 
 output:
   save_dir: ./outputs/llama3_8b

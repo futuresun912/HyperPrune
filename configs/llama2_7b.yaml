@@ -2,12 +2,12 @@
 #
 # Strategy:
 #   * SparseGPT prior  +  weight compensation (post-mask OBS)
-#   * 2 boundary layers kept dense  ([0, 1])
+#   * 6 layers kept dense, front-loaded  ([0, 1, 2, 3, 30, 31])
 #   * Hypernet operates on the first 200 output rows of each component;
 #     remaining rows reuse the SparseGPT mask.
 #
 # Reproduces WikiText-2 PPL 8.77 / harness mean accuracy 0.554 at
-# overall 2:4 sparsity 40.66 % (with the dense boundary layers above).
+# overall 2:4 sparsity 40.66 % (with the dense layers above).
 
 model:
   name_or_path: NousResearch/Llama-2-7b-hf
@@ -51,7 +51,7 @@ training:
   fixed_rows_pos: first
 
   # Dense-layer skipping.
-  dense_layers_list: [0, 1]
+  dense_layers_list: [0, 1, 2, 3, 30, 31]
 
 output:
   save_dir: ./outputs/llama2_7b
